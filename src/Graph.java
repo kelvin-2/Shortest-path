@@ -31,14 +31,63 @@ public class Graph {
     }
 
     // TO DO: method performs a dfs traversal from vertex v, labeling vertices and maintaining a visit order
-    public void dfs(Vertex v) {}
+    public void dfs(Vertex v) {
+        if(v==null || v.explored){
+            return;
+        }
+        v.setExplored();//we exploxing this edge now mark as explored
+        visitOrder.add(v);
+
+        for(Edge edge :v.getEdges() ){
+            //checking if the neighbor is explored
+            if(edge.getOther(v).isExplored()){
+                edge.setType("back");
+                continue;
+            }
+            else{
+                edge.setType("discovery");
+                dfs(edge.getOther(v));
+
+            }
+        }
+
+    }
 
     // TO DO: method builds adjacency matrix from adjacency list (after dfs has been performed)
-    public void buildMatrix() {}
+    public void buildMatrix() {
+        int n= vertices.size();
+        int [][] matrix =new int[n] [n];
+        setMatrix(matrix);
+
+        for(Edge edge :edges){
+            if("discovery".equals(edge.getType())) {
+                int row = getIndexOfVertex(edge.getFrom().getName());
+                int col = getIndexOfVertex(edge.getTo().getName());
+                matrix[row][col] = 1;
+            }
+        }
+        // Each node can reach itself
+        for (int i = 0; i < n; i++) {
+            matrix[i][i] = 1;
+        }
+    }
 
     // TO DO: method copmutes the transitive closure of the graph (matrix representation)
     public int[][] floydWarshall() {
-        return null;
+        int [][] matrix= getMatrix();
+        int n = vertices.size();
+        //k is the intermidate vertex like the midle node
+        for (int k = 0; k <n; k++){
+            for (int i = 0; i<n; i++){
+                for (int j=0;j<n;j++){
+                    if(matrix[i][k]==1&&matrix[k][j]==1){
+                        matrix[i][j]=1;
+                    }
+                }
+            }
+        }
+
+        return matrix;
     }
 
     // Do not change or remove this method
